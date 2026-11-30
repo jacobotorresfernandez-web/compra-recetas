@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#21401f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>Compra y recetas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: práctico y cálido, como la libreta de la compra de la cocina.
+   IDEA: la pizarra verde de un puesto del mercado con la lista apuntada.
+   PICTURE: la propia herramienta (lista, despensa, recetas) desde el primer momento.
+   COLOUR and TYPE: verde mercado, blanco, tomate de acento; Barlow Condensed + Inter.
+   LAYOUT: cabecera verde con pestañas, una columna tranquila de 760px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121611);--card:light-dark(#f4f6f1,#1b2119);--line:light-dark(#dde3d6,#2c3529);
+--ink:light-dark(#18201a,#eef2ea);--mute:light-dark(#5d6a5c,#a3b09f);
+--green:#21401f;--green2:light-dark(#2f5a2b,#8fc27f);--tomato:#e4572e;--tomatoInk:light-dark(#c2401b,#ff8a66);
+--ok:light-dark(#2f7a2a,#8fd27d);--okbg:light-dark(#e5f2df,#21361d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+header{background:var(--green);color:#fff;padding:18px max(4vw,16px) 0;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:760px;margin:0 auto}
+h1{font-size:clamp(30px,6vw,40px)}
+#status{font-size:13px;color:#cfe3c6}
+nav{display:flex;gap:4px;max-width:760px;margin:12px auto 0;overflow-x:auto}
+nav button{flex:1 0 auto;background:none;border:0;color:#cfe3c6;font:600 16px Inter,sans-serif;padding:12px 14px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{color:#fff;border-color:var(--tomato)}
+nav .n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:11px;background:rgba(255,255,255,.16);font-size:13px}
+main{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 90px}
+section[hidden]{display:none}
+h2{font-size:30px;margin:4px 0 6px}
+h3{font-size:21px;margin:22px 0 8px;color:var(--green2)}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.add{display:flex;gap:8px;margin:0 0 18px}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:110px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+.btn{font:600 15px Inter,sans-serif;border-radius:10px;border:0;min-height:44px;padding:0 16px;cursor:pointer;background:var(--tomato);color:#fff;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+ul.items{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.items li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}
+.items label{display:flex;align-items:center;gap:12px;flex:1;min-height:48px;cursor:pointer}
+.items input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--green2);flex:none}
+.items .done span{text-decoration:line-through;color:var(--mute)}
+.x{background:none;border:0;color:var(--mute);font-size:22px;width:44px;height:44px;cursor:pointer;border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 15px Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:22px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--okbg);border-color:var(--ok);color:var(--ink)}
+.chip[aria-pressed=true]::before{content:"✓ ";color:var(--ok);font-weight:700}
+.chip.f[aria-pressed=true]{background:var(--green2);border-color:var(--green2);color:var(--bg)}
+.chip.f[aria-pressed=true]::before{content:""}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 12px}
+.seg button{flex:1;border:0;background:none;color:var(--ink);font:600 15px Inter,sans-serif;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green2);color:var(--bg)}
+details.rec{border:1px solid var(--line);border-radius:14px;margin:0 0 10px;background:var(--card)}
+details.rec summary{list-style:none;padding:14px 16px;cursor:pointer;display:grid;gap:4px}
+details.rec summary::-webkit-details-marker{display:none}
+.rn{font:700 22px/1.1 "Barlow Condensed",Inter,sans-serif}
+.meta{font-size:14px;color:var(--mute)}
+.falta{font-size:14px;color:var(--tomatoInk)}
+.okt{font-size:14px;color:var(--ok);font-weight:600}
+.body{padding:0 16px 16px}
+.ing{list-style:none;padding:0;margin:0 0 12px;columns:2 220px;column-gap:24px}
+.ing li{padding:3px 0;break-inside:avoid;font-size:15px}
+.ing .t::before{content:"✓ ";color:var(--ok);font-weight:700}
+.ing .m{color:var(--tomatoInk)}.ing .m::before{content:"✗ ";font-weight:700}
+.ing .b,.ing .o{color:var(--mute)}.ing .b::before{content:"· "}
+.tag{font-size:12px;color:var(--mute)}
+ol.steps{margin:0 0 12px;padding-left:22px}ol.steps li{margin:0 0 6px}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:22px;color:var(--mute);text-align:center}
+.big{font:700 clamp(40px,9vw,56px)/1 "Barlow Condensed",Inter,sans-serif;color:var(--green2)}
+.hero{display:flex;align-items:center;gap:14px;margin:0 0 14px}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px;background:var(--card)}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--green);color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 24px);z-index:9}
+#toast[hidden]{display:none}#toast .btn{background:#fff;color:var(--green)}
+small.note{display:block;color:var(--mute);font-size:13px;margin-top:8px}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid2 input:first-child{grid-column:1/-1}h2{font-size:26px}}
+@media(prefers-reduced-motion:no-preference){details.rec[open] .body{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(-4px)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Compra y recetas</h1><span id="status">Cargando…</span></div>
+  <nav role="tablist">
+    <button role="tab" data-tab="lista" aria-selected="true">Lista<span class="n" id="nL">0</span></button>
+    <button role="tab" data-tab="casa" aria-selected="false">En casa<span class="n" id="nC">0</span></button>
+    <button role="tab" data-tab="recetas" aria-selected="false">Recetas<span class="n" id="nR">0</span></button>
+    <button role="tab" data-tab="ajustes" aria-selected="false">Ajustes</button>
+  </nav>
+</header>
+<main>
+  <section id="t-lista">
+    <h2>Lista de la compra</h2>
+    <p class="sub">Al marcar un producto como comprado pasa a «En casa». Puedes añadir varios separados por comas.</p>
+    <form class="add" id="fAdd"><input id="iAdd" list="dl" placeholder="Ej.: tomate, huevos, merluza" autocomplete="off" aria-label="Producto"><button class="btn">Añadir</button></form>
+    <div id="lista"></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost sm" id="bClear">Quitar los comprados</button></div>
+  </section>
+
+  <section id="t-casa" hidden>
+    <h2>Lo que tengo en casa</h2>
+    <p class="sub">Toca un ingrediente para marcar que lo tienes, o desmárcalo cuando se acabe. Los básicos no aparecen aquí: se dan siempre por disponibles.</p>
+    <div class="add"><input id="iCasa" placeholder="Buscar ingrediente…" autocomplete="off" aria-label="Buscar ingrediente"></div>
+    <div class="seg"><button data-cv="tengo" aria-pressed="true">Solo lo que tengo</button><button data-cv="todo" aria-pressed="false">Todos los ingredientes</button></div>
+    <div id="casa"></div>
+  </section>
+
+  <section id="t-recetas" hidden>
+    <div class="hero"><span class="big" id="rBig">0</span><div><h2 style="margin:0">recetas que puedes hacer ya</h2><span class="meta">Solo las que tienen todos los ingredientes en casa, sin contar los básicos.</span></div></div>
+    <div class="seg"><button data-rv="ya" aria-pressed="true">Puedo cocinar</button><button data-rv="todas" aria-pressed="false">Todo el recetario</button></div>
+    <div class="add"><input id="iRec" placeholder="Buscar receta o ingrediente…" autocomplete="off" aria-label="Buscar receta"></div>
+    <div class="chips" id="tipos" style="margin:0 0 16px"></div>
+    <div id="recetas"></div>
+  </section>
+
+  <section id="t-ajustes" hidden>
+    <h2>Ajustes</h2>
+    <h3>Ingredientes básicos</h3>
+    <p class="sub">No cuentan al proponer recetas. Toca para añadir o quitar.</p>
+    <div class="add"><input id="iBas" placeholder="Buscar ingrediente…" autocomplete="off" aria-label="Buscar básico"></div>
+    <div id="basicos"></div>
+
+    <h3>Mis recetas</h3>
+    <form class="box" id="fRec">
+      <div class="grid2"><input id="rNom" placeholder="Nombre de la receta" required aria-label="Nombre"><input id="rTipo" placeholder="Tipo (ej.: Pasta)" aria-label="Tipo"><input id="rMin" type="number" min="1" placeholder="Minutos" aria-label="Minutos"></div>
+      <textarea id="rIng" placeholder="Ingredientes separados por comas. Añade ? al final de uno opcional. Ej.: arroz, pollo troceado, perejil?" required aria-label="Ingredientes"></textarea>
+      <textarea id="rPas" placeholder="Pasos, uno por línea" style="margin-top:8px" aria-label="Pasos"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn">Guardar receta</button></div>
+    </form>
+    <div id="mias"></div>
+
+    <h3>Copia de seguridad</h3>
+    <p class="sub">Copia este texto para guardar tu lista, despensa y recetas, o pega una copia anterior para restaurarla.</p>
+    <textarea id="tBk" aria-label="Copia de seguridad"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="bCopy">Copiar</button><button class="btn ghost sm" id="bImp">Restaurar desde el texto</button><button class="btn ghost sm" id="bReset">Restablecer básicos</button></div>
+    <small class="note">Las recetas del recetario base son orientativas (2–4 raciones). La app solo comprueba si tienes cada ingrediente, no las cantidades.</small>
+  </section>
+</main>
+<datalist id="dl"></datalist>
+<div id="toast" hidden role="status"><span id="tMsg"></span><button class="btn sm" id="tBtn" hidden></button></div>
+
+<script>
+{
+const CAT={
+"Fruta y verdura":"cebolla,cebolleta,ajo,tomate,pimiento rojo,pimiento verde,patata,zanahoria,calabacín,berenjena,puerro,lechuga,pepino,espinacas,champiñones,setas,brócoli,coliflor,judías verdes,calabaza,alcachofas,aguacate,limón,naranja,manzana,plátano,fresas,perejil,albahaca",
+"Carne":"pechuga de pollo,muslos de pollo,pollo troceado,carne picada,lomo de cerdo,solomillo de cerdo,costillas de cerdo,ternera para guisar,filetes de ternera,conejo,salchichas,chorizo,morcilla,panceta,jamón serrano,jamón york",
+"Pescado y marisco":"merluza,salmón,dorada,bacalao desalado,calamares,sepia,gambas,mejillones,almejas",
+"Huevos y lácteos":"huevos,leche,nata para cocinar,mantequilla,yogur natural,queso rallado,queso parmesano,queso en lonchas,queso fresco,queso de cabra,mozzarella",
+"Despensa":"arroz,espaguetis,macarrones,fideos,placas de lasaña,cuscús,lentejas,garbanzos cocidos,alubias blancas cocidas,alubias rojas cocidas,harina,maicena,levadura química,pan rallado,avena,tomate triturado,tomate frito,atún en lata,maíz dulce,aceitunas,leche de coco,caldo de pollo,caldo de pescado,caldo de verduras,vino blanco,mostaza,mayonesa,salsa de soja,miel,chocolate negro,nueces,almendras",
+"Panadería y masas":"pan,pan de molde,pan de hamburguesa,tortillas de trigo,masa de pizza,masa de hojaldre",
+"Congelados":"guisantes",
+"Básicos y especias":"sal,aceite de oliva,aceite de girasol,agua,vinagre,azúcar,pimienta,pimentón,orégano,laurel,comino,azafrán,curry,canela,nuez moscada,romero,tomillo"};
+const BASE_BAS=CAT["Básicos y especias"].split(",");
+// Nombre|Tipo|Minutos|ingredientes (? = opcional)|pasos separados por ;
+const R=`Tortilla de patatas|Huevos|40|patata,huevos,cebolla?,aceite de oliva,sal|Pela y corta las patatas (y la cebolla) en láminas finas;Confítalas en abundante aceite a fuego medio unos 20 min sin que se doren;Escúrrelas, mézclalas con los huevos batidos y sal y deja reposar 5 min;Cuaja en la sartén 3-4 min por cada lado
+Huevos rotos con jamón|Huevos|30|patata,huevos,jamón serrano,aceite de oliva,sal|Fríe las patatas en bastones hasta que estén doradas;Fríe los huevos dejando la yema líquida;Sirve los huevos sobre las patatas con el jamón y rómpelos en la mesa
+Revuelto de champiñones y gambas|Huevos|15|huevos,champiñones,gambas,ajo,aceite de oliva,sal|Saltea el ajo y los champiñones laminados 5 min;Añade las gambas peladas 2 min;Incorpora los huevos batidos y remueve a fuego bajo hasta que cuajen jugosos
+Tortilla francesa con queso|Cenas rápidas|5|huevos,queso en lonchas,aceite de oliva,sal|Bate los huevos con sal;Cuájalos en la sartén con unas gotas de aceite;Pon el queso en el centro, dobla y sirve
+Huevos a la flamenca|Huevos|30|huevos,tomate frito,guisantes,chorizo,cebolla,jamón serrano?,aceite de oliva,sal|Sofríe la cebolla y el chorizo en dados;Añade el tomate frito y los guisantes y cuece 5 min;Pasa a una cazuela, casca los huevos encima (y añade el jamón);Hornea a 200 °C unos 8 min hasta cuajar la clara
+Tortilla de calabacín|Huevos|25|calabacín,huevos,cebolla,aceite de oliva,sal|Pocha la cebolla y el calabacín en dados 15 min;Escurre y mezcla con los huevos batidos y sal;Cuaja por ambos lados
+Huevos rellenos|Huevos|25|huevos,atún en lata,mayonesa,tomate frito?,sal|Cuece los huevos 10 min, enfría y pélalos;Mezcla las yemas con el atún y la mayonesa;Rellena las claras y decora con tomate o más mayonesa
+Quiche de jamón y queso|Huevos|50|masa de hojaldre,huevos,nata para cocinar,jamón york,queso rallado,cebolla,nuez moscada,sal|Forra un molde con la masa y pínchala;Pocha la cebolla y repártela con el jamón y el queso;Cubre con los huevos batidos con la nata, sal y nuez moscada;Hornea a 180 °C unos 35 min
+Pisto|Verduras|50|cebolla,pimiento verde,pimiento rojo,calabacín,tomate triturado,ajo,aceite de oliva,sal,azúcar|Pocha la cebolla y el ajo 10 min;Añade los pimientos 10 min y después el calabacín otros 10;Incorpora el tomate con sal y una pizca de azúcar y cuece 15 min
+Judías verdes con patata|Verduras|30|judías verdes,patata,ajo,pimentón,aceite de oliva,sal,agua|Cuece las judías y la patata troceada en agua con sal 20 min;Escurre;Dora el ajo laminado, aparta, añade el pimentón y riega las verduras
+Menestra de verduras|Verduras|40|judías verdes,alcachofas,guisantes,zanahoria,cebolla,jamón serrano,ajo,aceite de oliva,sal,agua|Cuece por separado judías, alcachofas, zanahoria y guisantes;Sofríe la cebolla, el ajo y el jamón en tacos;Añade las verduras con un poco de su caldo y rehoga 5 min
+Berenjenas rellenas de carne|Verduras|60|berenjena,carne picada,cebolla,tomate frito,queso rallado,aceite de oliva,sal|Parte las berenjenas, hazles cortes y ásalas 20 min a 200 °C;Vacíalas y sofríe la pulpa con la cebolla y la carne;Añade el tomate, rellena, cubre con queso y gratina 10 min
+Calabacines rellenos de atún|Verduras|45|calabacín,atún en lata,cebolla,tomate frito,queso rallado,aceite de oliva,sal|Parte los calabacines y vacíalos;Sofríe la cebolla con la pulpa picada y añade atún y tomate;Rellena, cubre con queso y hornea a 200 °C unos 20 min
+Coliflor gratinada|Verduras|40|coliflor,leche,harina,mantequilla,queso rallado,nuez moscada,sal|Cuece la coliflor en ramilletes 10 min;Haz una bechamel con la mantequilla, la harina y la leche;Cubre la coliflor con la bechamel y el queso y gratina 10 min
+Brócoli salteado con ajo|Verduras|15|brócoli,ajo,almendras?,aceite de oliva,sal|Escalda el brócoli 3 min;Saltéalo con el ajo laminado (y las almendras) a fuego fuerte
+Espinacas a la crema|Verduras|15|espinacas,nata para cocinar,ajo,nuez moscada,queso parmesano?,aceite de oliva,sal|Saltea el ajo y las espinacas hasta que se reduzcan;Añade la nata y la nuez moscada y cuece 5 min;Termina con el queso si lo usas
+Pimientos asados|Verduras|60|pimiento rojo,ajo,aceite de oliva,sal,vinagre|Asa los pimientos a 200 °C unos 45 min girándolos;Tápalos 10 min, pélalos y córtalos en tiras;Aliña con el ajo picado, aceite, sal y unas gotas de vinagre
+Escalivada|Verduras|60|berenjena,pimiento rojo,cebolla,aceite de oliva,sal|Asa las verduras enteras a 200 °C unos 50 min;Pélalas y córtalas en tiras;Aliña con aceite y sal
+Champiñones al ajillo|Verduras|15|champiñones,ajo,perejil?,aceite de oliva,sal|Dora el ajo laminado;Añade los champiñones y saltea a fuego fuerte 8 min;Termina con perejil picado
+Alcachofas con jamón|Verduras|30|alcachofas,jamón serrano,ajo,limón,aceite de oliva,sal|Limpia las alcachofas y frótalas con limón;Cuécelas 15 min y escúrrelas;Saltéalas con el ajo y el jamón en tacos
+Patatas a lo pobre|Verduras|35|patata,cebolla,pimiento verde,ajo,aceite de oliva,sal|Corta las patatas en láminas y la cebolla y el pimiento en tiras;Confíta todo en aceite a fuego medio 25 min;Escurre y sala
+Patatas bravas|Verduras|35|patata,tomate frito,pimentón,ajo,aceite de oliva,sal|Fríe las patatas en dados hasta dorarlas;Sofríe el ajo, añade el pimentón y el tomate y cuece 5 min;Sirve la salsa sobre las patatas
+Puré de patatas|Verduras|25|patata,leche,mantequilla,nuez moscada,sal|Cuece las patatas peladas 20 min;Aplástalas con la mantequilla y la leche caliente;Sazona con sal y nuez moscada
+Crema de calabacín|Sopas y cremas|30|calabacín,cebolla,patata,caldo de verduras,queso fresco?,aceite de oliva,sal|Pocha la cebolla;Añade el calabacín y la patata troceados y cubre con caldo;Cuece 20 min y tritura (con el queso si lo usas)
+Crema de calabaza|Sopas y cremas|35|calabaza,zanahoria,cebolla,caldo de verduras,nuez moscada,aceite de oliva,sal|Pocha la cebolla;Añade la calabaza y la zanahoria troceadas y cubre con caldo;Cuece 25 min y tritura
+Crema de champiñones|Sopas y cremas|30|champiñones,cebolla,patata,nata para cocinar,caldo de verduras,aceite de oliva,sal|Pocha la cebolla y saltea los champiñones;Añade la patata y el caldo y cuece 20 min;Agrega la nata y tritura
+Puré de verduras|Sopas y cremas|35|patata,zanahoria,puerro,calabacín,judías verdes,aceite de oliva,sal,agua|Trocea todas las verduras;Cuécelas en agua con sal 25 min;Tritura con un chorro de aceite crudo
+Sopa de fideos|Sopas y cremas|20|fideos,caldo de pollo,huevos?,sal|Lleva el caldo a ebullición;Añade los fideos y cuece según el paquete;Sirve con huevo duro picado si lo usas
+Sopa de ajo|Sopas y cremas|25|ajo,pan,huevos,caldo de pollo,jamón serrano?,pimentón,aceite de oliva|Dora los ajos laminados;Añade el pan en rebanadas y el pimentón sin quemarlo;Cubre con caldo y cuece 15 min;Cuaja los huevos en la sopa al final
+Gazpacho|Sopas y cremas|15|tomate,pepino,pimiento verde,ajo,pan?,aceite de oliva,vinagre,sal,agua|Trocea tomate, pepino, pimiento y ajo;Tritura con aceite, vinagre, sal y un poco de agua (y pan si lo usas);Cuela y enfría
+Salmorejo|Sopas y cremas|15|tomate,pan,ajo,huevos?,jamón serrano?,aceite de oliva,sal|Tritura los tomates con el ajo;Añade el pan y deja que se empape 5 min;Emulsiona con el aceite y sal;Sirve con huevo duro y jamón picados
+Lentejas con chorizo|Legumbres|50|lentejas,chorizo,patata,zanahoria,cebolla,pimiento verde,ajo,laurel,pimentón,aceite de oliva,sal,agua|Pocha la cebolla, el pimiento y el ajo;Añade el pimentón, las lentejas, el chorizo, la zanahoria, el laurel y agua;Cuece 30 min y añade la patata chascada;Cuece 15 min más
+Lentejas estofadas con verduras|Legumbres|45|lentejas,zanahoria,cebolla,pimiento rojo,tomate,patata,ajo,comino,aceite de oliva,sal,agua|Sofríe la cebolla, el pimiento, el ajo y el tomate;Añade las lentejas, la zanahoria, el comino y agua;Cuece 30 min, añade la patata y cuece 15 min más
+Garbanzos con espinacas|Legumbres|25|garbanzos cocidos,espinacas,ajo,pan,pimentón,comino,vinagre,aceite de oliva,sal|Fríe el ajo y el pan y májalos con el pimentón, el comino y un chorrito de vinagre;Saltea las espinacas;Añade los garbanzos, el majado y un poco de agua y cuece 10 min
+Garbanzos salteados con chorizo|Legumbres|15|garbanzos cocidos,chorizo,cebolla,pimentón,aceite de oliva|Sofríe la cebolla y el chorizo en rodajas;Añade los garbanzos escurridos y el pimentón;Saltea 5 min a fuego fuerte
+Potaje de garbanzos y bacalao|Legumbres|40|garbanzos cocidos,bacalao desalado,espinacas,huevos,cebolla,ajo,pimentón,aceite de oliva,sal,agua|Sofríe la cebolla y el ajo con el pimentón;Añade agua, los garbanzos y las espinacas y cuece 10 min;Incorpora el bacalao desmigado 5 min;Sirve con huevo duro picado
+Alubias con chorizo|Legumbres|30|alubias blancas cocidas,chorizo,cebolla,pimiento verde,ajo,tomate triturado,pimentón,laurel,aceite de oliva,sal|Sofríe la cebolla, el pimiento, el ajo y el chorizo;Añade el pimentón, el tomate y el laurel y cuece 10 min;Incorpora las alubias con un poco de agua y cuece 10 min más
+Chili con carne|Legumbres|40|carne picada,alubias rojas cocidas,tomate triturado,cebolla,pimiento rojo,ajo,comino,pimentón,aceite de oliva,sal|Sofríe la cebolla, el pimiento y el ajo;Dora la carne y añade las especias;Agrega el tomate y cuece 15 min;Incorpora las alubias y cuece 10 min más
+Hummus (sin tahini)|Cenas rápidas|10|garbanzos cocidos,limón,ajo,comino,aceite de oliva,sal|Tritura los garbanzos con el zumo de limón, el ajo, el comino, sal y aceite;Añade agua fría hasta la textura deseada;Sirve con pimentón y un hilo de aceite
+Paella de pollo|Arroces|50|arroz,pollo troceado,judías verdes,tomate,ajo,caldo de pollo,azafrán,pimentón,aceite de oliva,sal|Dora el pollo con sal;Añade las judías, luego el ajo, el tomate rallado y el pimentón;Agrega el caldo caliente con el azafrán y reparte el arroz;Cuece 18 min sin remover y deja reposar 5 min
+Arroz con marisco|Arroces|45|arroz,gambas,calamares,tomate,ajo,caldo de pescado,pimentón,azafrán,aceite de oliva,sal|Marca las gambas y apártalas;Sofríe los calamares, el ajo y el tomate rallado con el pimentón;Añade el arroz, el caldo y el azafrán y cuece 18 min;Coloca las gambas los últimos minutos
+Arroz con verduras|Arroces|40|arroz,pimiento rojo,calabacín,berenjena,judías verdes,tomate,ajo,caldo de verduras,azafrán,aceite de oliva,sal|Sofríe las verduras troceadas;Añade el ajo y el tomate rallado;Incorpora el arroz, el caldo y el azafrán y cuece 18 min
+Arroz caldoso de pollo|Arroces|45|arroz,pollo troceado,cebolla,pimiento rojo,tomate triturado,caldo de pollo,azafrán,aceite de oliva,sal|Dora el pollo;Sofríe la cebolla y el pimiento y añade el tomate;Agrega abundante caldo, el azafrán y el arroz;Cuece 18 min y sirve enseguida
+Arroz al horno|Arroces|60|arroz,costillas de cerdo,morcilla,garbanzos cocidos,patata,tomate,ajo,caldo de pollo,azafrán,pimentón,aceite de oliva,sal|Dora las costillas, las rodajas de patata, el tomate partido y la morcilla;Sofríe el arroz con el pimentón y ponlo en una cazuela de barro con los garbanzos;Coloca todo encima, cubre con el caldo caliente y el azafrán, y pon una cabeza de ajos en el centro;Hornea a 220 °C unos 20 min
+Arroz a la cubana|Arroces|25|arroz,tomate frito,huevos,plátano?,ajo,aceite de oliva,sal|Cuece el arroz y saltéalo con un ajo;Fríe los huevos (y el plátano en rodajas);Sirve el arroz con el tomate caliente y los huevos
+Risotto de setas|Arroces|35|arroz,setas,cebolla,vino blanco,caldo de verduras,queso parmesano,mantequilla,aceite de oliva,sal|Pocha la cebolla y saltea las setas;Nacara el arroz y añade el vino;Ve añadiendo caldo caliente poco a poco removiendo 18 min;Fuera del fuego, añade la mantequilla y el queso
+Arroz tres delicias|Arroces|25|arroz,huevos,jamón york,guisantes,zanahoria,gambas?,salsa de soja,aceite de oliva,sal|Cuece el arroz y enfríalo;Haz una tortilla fina y córtala en tiras;Saltea la zanahoria, los guisantes, el jamón (y las gambas);Añade el arroz, la tortilla y la soja y saltea 3 min
+Espaguetis a la carbonara|Pasta|20|espaguetis,panceta,huevos,queso parmesano,pimienta,sal|Cuece la pasta;Dora la panceta en tiras;Mezcla las yemas con el queso y pimienta;Fuera del fuego, mezcla la pasta con la panceta y la crema de huevo y un poco de agua de cocción
+Macarrones con chorizo|Pasta|25|macarrones,chorizo,tomate frito,cebolla,queso rallado,aceite de oliva,sal|Cuece la pasta;Sofríe la cebolla y el chorizo;Añade el tomate y mezcla con la pasta;Cubre con queso y gratina si quieres
+Espaguetis a la boloñesa|Pasta|40|espaguetis,carne picada,tomate triturado,cebolla,zanahoria,ajo,orégano,vino blanco?,aceite de oliva,sal|Sofríe la cebolla, la zanahoria y el ajo picados;Dora la carne (y riega con el vino);Añade el tomate y el orégano y cuece 25 min;Sirve sobre la pasta cocida
+Espaguetis con gambas al ajillo|Pasta|15|espaguetis,gambas,ajo,perejil?,aceite de oliva,sal|Cuece la pasta;Dora el ajo laminado y saltea las gambas 2 min;Mezcla con la pasta y un poco de agua de cocción
+Macarrones con atún y tomate|Pasta|20|macarrones,atún en lata,tomate frito,cebolla,orégano,aceite de oliva,sal|Cuece la pasta;Pocha la cebolla y añade el tomate, el atún y el orégano;Mezcla con la pasta
+Lasaña de carne|Pasta|70|placas de lasaña,carne picada,tomate triturado,cebolla,zanahoria,leche,harina,mantequilla,queso rallado,nuez moscada,aceite de oliva,sal|Haz un sofrito de cebolla y zanahoria, dora la carne y cuece con el tomate 20 min;Prepara una bechamel con la mantequilla, la harina y la leche;Monta capas de placas, carne y bechamel;Cubre con queso y hornea a 190 °C unos 30 min
+Pasta con champiñones y nata|Pasta|20|macarrones,champiñones,nata para cocinar,ajo,queso parmesano,aceite de oliva,sal|Cuece la pasta;Saltea el ajo y los champiñones;Añade la nata y reduce 3 min;Mezcla con la pasta y el queso
+Pasta con salmón y nata|Pasta|20|espaguetis,salmón,nata para cocinar,ajo,aceite de oliva,sal|Cuece la pasta;Saltea el ajo y el salmón en dados 3 min;Añade la nata, reduce y mezcla con la pasta
+Pasta con brócoli|Pasta|20|macarrones,brócoli,ajo,queso parmesano,aceite de oliva,sal|Cuece la pasta y el brócoli juntos los últimos 4 min;Dora el ajo en aceite;Mezcla todo con el queso
+Espaguetis al pesto|Pasta|15|espaguetis,albahaca,ajo,queso parmesano,almendras,aceite de oliva,sal|Cuece la pasta;Tritura la albahaca, el ajo, el queso, las almendras y el aceite;Mezcla con la pasta y un poco de agua de cocción
+Fideuá|Pasta|35|fideos,gambas,calamares,tomate,ajo,caldo de pescado,pimentón,azafrán,aceite de oliva,sal|Marca las gambas y apártalas;Dora los fideos en aceite;Añade el calamar, el ajo, el tomate y el pimentón;Cubre con el caldo y el azafrán, cuece 10 min y coloca las gambas
+Ensalada de pasta|Ensaladas|20|macarrones,atún en lata,maíz dulce,tomate,huevos,aceitunas,aceite de oliva,vinagre,sal|Cuece la pasta y los huevos y enfríalos;Trocea el tomate y los huevos;Mezcla todo y aliña
+Ensalada mixta|Ensaladas|10|lechuga,tomate,cebolla,atún en lata,huevos,aceitunas,aceite de oliva,vinagre,sal|Cuece los huevos;Trocea la lechuga, el tomate y la cebolla;Añade el atún, los huevos y las aceitunas y aliña
+Ensaladilla rusa|Ensaladas|40|patata,zanahoria,guisantes,huevos,atún en lata,mayonesa,aceitunas?,sal|Cuece las patatas, la zanahoria, los guisantes y los huevos;Trocea y enfría;Mezcla con el atún y la mayonesa
+Ensalada de garbanzos|Ensaladas|10|garbanzos cocidos,tomate,pepino,cebolla,pimiento rojo,aceite de oliva,vinagre,sal|Enjuaga los garbanzos;Pica las verduras en dados pequeños;Mezcla y aliña
+Ensalada caprese|Ensaladas|5|tomate,mozzarella,albahaca,aceite de oliva,sal|Corta el tomate y la mozzarella en rodajas;Alterna en un plato con hojas de albahaca;Aliña con aceite y sal
+Ensalada de queso de cabra|Ensaladas|10|lechuga,queso de cabra,manzana,nueces,miel,aceite de oliva,vinagre,sal|Dora el queso en la sartén o el horno;Monta la lechuga con la manzana en láminas y las nueces;Aliña con aceite, vinagre y miel
+Ensalada de cuscús|Ensaladas|15|cuscús,tomate,pepino,pimiento rojo,cebolleta,limón,aceite de oliva,sal,agua|Hidrata el cuscús con el mismo volumen de agua hirviendo y sal 5 min;Pica las verduras;Mezcla y aliña con limón y aceite
+Pipirrana|Ensaladas|10|tomate,pimiento verde,pepino,cebolla,atún en lata?,aceite de oliva,vinagre,sal|Pica todas las verduras muy menudas;Mezcla (con el atún) y aliña;Deja reposar en frío 15 min
+Ensalada de aguacate y gambas|Ensaladas|10|aguacate,gambas,lechuga,tomate,limón,aceite de oliva,sal|Cuece o saltea las gambas;Trocea el aguacate y el tomate;Monta sobre la lechuga y aliña con limón y aceite
+Ensalada de pollo|Ensaladas|20|pechuga de pollo,lechuga,queso parmesano,pan,mayonesa,limón,ajo,aceite de oliva,sal|Haz el pollo a la plancha y córtalo en tiras;Tuesta el pan en dados con aceite y ajo;Mezcla la mayonesa con limón;Monta la ensalada y aliña
+Pollo al ajillo|Carne|40|pollo troceado,ajo,vino blanco,laurel,aceite de oliva,sal|Dora el pollo salado a fuego medio 20 min;Añade los ajos enteros y el laurel 5 min;Riega con el vino y cuece hasta que se evapore
+Pollo al curry|Carne|30|pechuga de pollo,cebolla,leche de coco,ajo,curry,aceite de oliva,sal|Pocha la cebolla y el ajo;Dora el pollo en dados con el curry;Añade la leche de coco y cuece 10 min
+Pollo al limón|Carne|25|pechuga de pollo,limón,ajo,harina,caldo de pollo,aceite de oliva,sal|Enharina el pollo en filetes y dóralo;Sofríe el ajo y añade el zumo de limón y el caldo;Devuelve el pollo y reduce 5 min
+Pollo con champiñones|Carne|30|pechuga de pollo,champiñones,cebolla,nata para cocinar,aceite de oliva,sal|Dora el pollo en dados y apártalo;Pocha la cebolla y saltea los champiñones;Añade la nata y el pollo y cuece 5 min
+Pollo con verduras a la plancha|Carne|20|pechuga de pollo,calabacín,pimiento rojo,cebolla,aceite de oliva,sal|Haz las verduras en tiras a la plancha;Haz el pollo a la plancha con sal;Sirve juntos con un hilo de aceite
+Pollo asado con patatas|Carne|70|muslos de pollo,patata,cebolla,limón,ajo,romero,vino blanco?,aceite de oliva,sal|Pon las patatas y la cebolla en rodajas en la bandeja;Coloca encima el pollo con ajo, romero, limón, sal y aceite;Hornea a 200 °C unos 60 min regando con el jugo (y el vino)
+Pollo empanado|Carne|20|pechuga de pollo,huevos,pan rallado,aceite de girasol,sal|Sala los filetes;Pásalos por huevo batido y pan rallado;Fríelos en aceite caliente
+Pollo con tomate|Carne|40|pollo troceado,tomate triturado,cebolla,pimiento verde,ajo,aceite de oliva,sal,azúcar|Dora el pollo y apártalo;Sofríe la cebolla, el pimiento y el ajo;Añade el tomate y el pollo y cuece 25 min
+Salteado de pollo con soja|Carne|20|pechuga de pollo,pimiento rojo,zanahoria,cebolla,calabacín,salsa de soja,ajo,aceite de oliva|Corta todo en tiras;Saltea el pollo a fuego fuerte y apártalo;Saltea las verduras y añade el pollo y la soja
+Albóndigas en salsa|Carne|50|carne picada,huevos,pan rallado,ajo,cebolla,zanahoria,tomate triturado,vino blanco,harina,caldo de pollo,perejil?,aceite de oliva,sal|Mezcla la carne con huevo, pan rallado, ajo y sal y forma bolas;Enharínalas y fríelas;Sofríe la cebolla y la zanahoria, añade el vino, el tomate y el caldo;Cuece las albóndigas en la salsa 20 min
+Hamburguesas caseras|Carne|25|carne picada,huevos,pan rallado,ajo,pan de hamburguesa,lechuga,tomate,queso en lonchas,sal|Mezcla la carne con huevo, pan rallado, ajo picado y sal;Forma las hamburguesas y hazlas a la plancha;Pon el queso al final y monta con lechuga y tomate
+Lomo con pimientos|Carne|25|lomo de cerdo,pimiento verde,pimiento rojo,ajo,aceite de oliva,sal|Fríe los pimientos en tiras a fuego lento 15 min;Haz el lomo a la plancha con sal;Sirve con los pimientos
+Solomillo a la mostaza|Carne|30|solomillo de cerdo,mostaza,nata para cocinar,cebolla,aceite de oliva,sal|Dora el solomillo en medallones;Pocha la cebolla y añade la mostaza y la nata;Cuece los medallones en la salsa 5 min
+Costillas al horno|Carne|90|costillas de cerdo,patata,ajo,miel,pimentón,aceite de oliva,sal|Unta las costillas con ajo, pimentón, sal y aceite;Hornea tapadas a 170 °C 60 min con patatas;Pinta con miel y hornea destapadas 20 min a 200 °C
+Ternera guisada con patatas|Carne|120|ternera para guisar,patata,zanahoria,cebolla,pimiento verde,tomate triturado,vino blanco,laurel,harina,aceite de oliva,sal,agua|Enharina y dora la carne;Sofríe la cebolla, el pimiento y la zanahoria;Añade el vino, el tomate, el laurel, la carne y agua y cuece 90 min;Añade la patata los últimos 20 min
+Filetes encebollados|Carne|25|filetes de ternera,cebolla,vino blanco,aceite de oliva,sal|Pocha mucha cebolla en juliana 15 min;Haz los filetes vuelta y vuelta;Añade el vino a la cebolla, reduce y sirve por encima
+Conejo al ajillo|Carne|45|conejo,ajo,vino blanco,romero,aceite de oliva,sal|Dora el conejo salado;Añade los ajos y el romero;Riega con el vino y cuece tapado 20 min
+Salchichas al vino blanco|Carne|25|salchichas,cebolla,vino blanco,aceite de oliva,sal|Dora las salchichas;Pocha la cebolla;Añade el vino y cuece 10 min
+Patatas a la riojana|Carne|50|patata,chorizo,cebolla,pimiento verde,ajo,pimentón,laurel,aceite de oliva,sal,agua|Sofríe la cebolla, el pimiento, el ajo y el chorizo;Añade el pimentón y las patatas chascadas;Cubre con agua, añade el laurel y cuece 30 min
+Croquetas de jamón|Carne|90|jamón serrano,leche,harina,mantequilla,cebolla,huevos,pan rallado,nuez moscada,aceite de girasol,sal|Pocha la cebolla en la mantequilla y añade el jamón picado;Tuesta la harina y añade la leche poco a poco hasta tener una masa espesa;Enfría, forma las croquetas, pásalas por huevo y pan rallado y fríelas
+Merluza en salsa verde|Pescado|25|merluza,ajo,perejil,harina,vino blanco,caldo de pescado,almejas?,aceite de oliva,sal|Dora el ajo y añade la harina;Agrega el vino y el caldo y el perejil picado;Cuece la merluza (y las almejas) en la salsa 6 min moviendo la cazuela
+Merluza a la romana|Pescado|20|merluza,harina,huevos,aceite de girasol,limón?,sal|Sala la merluza en trozos;Pásala por harina y huevo;Fríela en aceite caliente y sirve con limón
+Merluza a la gallega|Pescado|30|merluza,patata,ajo,pimentón,laurel,aceite de oliva,sal,agua|Cuece las patatas en rodajas con laurel 15 min;Añade la merluza 6 min;Dora el ajo, añade el pimentón y riega el plato
+Salmón al horno con patatas|Pescado|30|salmón,patata,cebolla,limón,aceite de oliva,sal|Hornea las patatas y la cebolla en rodajas a 200 °C 20 min;Coloca el salmón encima con sal y limón;Hornea 10-12 min más
+Salmón con salsa de yogur|Pescado|15|salmón,yogur natural,pepino,limón,aceite de oliva,sal|Ralla el pepino y mézclalo con el yogur, limón y sal;Haz el salmón a la plancha;Sirve con la salsa
+Dorada al horno|Pescado|35|dorada,patata,cebolla,limón,vino blanco,aceite de oliva,sal|Hornea las patatas y la cebolla 20 min a 200 °C;Coloca la dorada con sal, limón y vino;Hornea 15-18 min más
+Calamares a la romana|Pescado|20|calamares,harina,huevos,aceite de girasol,limón?,sal|Corta los calamares en anillas y sálalos;Pásalos por harina y huevo;Fríelos en aceite caliente
+Gambas al ajillo|Pescado|10|gambas,ajo,aceite de oliva,sal|Calienta el aceite con el ajo laminado;Añade las gambas peladas con sal;Cocina 2 min y sirve en la cazuela
+Mejillones a la marinera|Pescado|20|mejillones,cebolla,ajo,tomate triturado,vino blanco,laurel,aceite de oliva|Abre los mejillones al vapor con el laurel;Sofríe la cebolla y el ajo, añade el vino y el tomate;Incorpora los mejillones y su caldo y cuece 5 min
+Bacalao con tomate|Pescado|35|bacalao desalado,tomate triturado,cebolla,pimiento verde,ajo,harina,aceite de oliva,azúcar|Enharina y fríe el bacalao;Haz un sofrito de cebolla, pimiento y ajo y añade el tomate 15 min;Cuece el bacalao en la salsa 5 min
+Sepia a la plancha|Pescado|15|sepia,ajo,perejil,limón?,aceite de oliva,sal|Haz la sepia a la plancha muy caliente;Pica el ajo y el perejil con aceite;Riega la sepia y sirve con limón
+Empanada de atún|Cenas rápidas|45|masa de hojaldre,atún en lata,tomate frito,cebolla,pimiento rojo,huevos,aceite de oliva,sal|Sofríe la cebolla y el pimiento y añade el tomate y el atún;Rellena la masa, ciérrala y píntala con huevo;Hornea a 190 °C unos 30 min
+Pizza margarita|Cenas rápidas|25|masa de pizza,tomate frito,mozzarella,orégano,albahaca?,aceite de oliva|Extiende la masa y cubre con tomate;Añade la mozzarella y el orégano;Hornea a 230 °C unos 12 min y termina con albahaca
+Pizza de jamón y champiñones|Cenas rápidas|25|masa de pizza,tomate frito,mozzarella,jamón york,champiñones,orégano|Extiende la masa y cubre con tomate;Reparte la mozzarella, el jamón y los champiñones;Hornea a 230 °C unos 12 min
+Fajitas de pollo|Cenas rápidas|25|pechuga de pollo,tortillas de trigo,pimiento rojo,pimiento verde,cebolla,comino,pimentón,aceite de oliva,sal|Corta el pollo y las verduras en tiras;Saltea el pollo con las especias y añade las verduras;Calienta las tortillas y rellena
+Quesadillas de jamón y queso|Cenas rápidas|10|tortillas de trigo,queso rallado,jamón york|Cubre media tortilla con queso y jamón;Dóblala;Tuéstala en la sartén por ambos lados
+Sándwich mixto|Cenas rápidas|5|pan de molde,jamón york,queso en lonchas,mantequilla|Unta el pan con mantequilla por fuera;Rellena con jamón y queso;Tuesta en la sartén por ambos lados
+Cuscús con pollo y verduras|Cenas rápidas|30|cuscús,pechuga de pollo,calabacín,zanahoria,cebolla,garbanzos cocidos,caldo de pollo,comino,aceite de oliva,sal|Saltea el pollo y las verduras en dados con el comino;Añade los garbanzos;Hidrata el cuscús con el caldo caliente 5 min y mezcla
+Tostas de aguacate y huevo|Desayunos|10|pan,aguacate,huevos,limón?,aceite de oliva,sal|Tuesta el pan;Aplasta el aguacate con sal y limón;Pon encima un huevo a la plancha o escalfado
+Pan con tomate y jamón|Desayunos|5|pan,tomate,jamón serrano,aceite de oliva,sal|Tuesta el pan;Ralla el tomate y repártelo con aceite y sal;Coloca el jamón encima
+Tortitas de avena y plátano|Desayunos|15|avena,plátano,huevos,leche,canela|Tritura todo hasta tener una masa;Haz tortitas pequeñas en la sartén;Dales la vuelta cuando salgan burbujas
+Porridge de avena|Desayunos|10|avena,leche,plátano,canela,miel?|Cuece la avena en la leche 5 min removiendo;Añade la canela;Sirve con plátano (y miel)
+Arroz con leche|Postres|50|arroz,leche,limón,canela,azúcar|Cuece la leche con la piel de limón y la canela;Añade el arroz y cuece 40 min removiendo;Agrega el azúcar los últimos 5 min
+Flan de huevo|Postres|50|huevos,leche,azúcar,limón?|Haz un caramelo con azúcar en el molde;Bate los huevos con la leche y el azúcar (y la ralladura);Hornea al baño maría a 170 °C unos 40 min y enfría
+Natillas|Postres|25|leche,huevos,maicena,azúcar,canela,limón?|Calienta la leche con la canela (y el limón);Mezcla las yemas con el azúcar y la maicena;Añade la leche y cuece removiendo hasta que espese
+Torrijas|Postres|30|pan,leche,huevos,azúcar,canela,limón?,aceite de girasol|Infusiona la leche con azúcar, canela y limón;Empapa el pan en la leche y pásalo por huevo;Fríe y reboza en azúcar y canela
+Bizcocho de yogur|Postres|50|yogur natural,huevos,harina,levadura química,azúcar,aceite de girasol,limón?|Bate los huevos con el azúcar;Añade el yogur, el aceite y la ralladura;Incorpora la harina con la levadura;Hornea a 180 °C unos 35 min
+Manzanas asadas|Postres|40|manzana,azúcar,canela,mantequilla|Descorazona las manzanas;Rellena con azúcar, canela y mantequilla;Hornea a 190 °C unos 35 min
+Crepes|Postres|20|harina,leche,huevos,mantequilla,azúcar|Bate todo hasta tener una masa fina;Deja reposar 10 min;Haz crepes finas en sartén caliente
+Macedonia|Postres|10|naranja,manzana,plátano,fresas,limón?,azúcar|Trocea la fruta;Añade el zumo de una naranja (y limón) y un poco de azúcar;Enfría antes de servir
+Mousse de chocolate|Postres|20|chocolate negro,huevos,azúcar|Funde el chocolate y mézclalo con las yemas;Monta las claras con el azúcar;Mezcla con cuidado y enfría al menos 3 horas
+Brownie|Postres|40|chocolate negro,mantequilla,huevos,harina,nueces,azúcar|Funde el chocolate con la mantequilla;Añade los huevos batidos con el azúcar y la harina;Incorpora las nueces y hornea a 180 °C unos 25 min`;
+
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ").trim();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const catOfBase={};for(const[c,l]of Object.entries(CAT))for(const i of l.split(","))catOfBase[i]=c;
+const ALIAS={huevo:"huevos",aceite:"aceite de oliva",nata:"nata para cocinar",atun:"atún en lata",pasta:"macarrones",espagueti:"espaguetis",tomate_frito:"tomate frito",yogur:"yogur natural",yogures:"yogur natural",bacalao:"bacalao desalado",jamon:"jamón serrano",york:"jamón york",ternera:"filetes de ternera",cerdo:"lomo de cerdo",garbanzos:"garbanzos cocidos",alubias:"alubias blancas cocidas",judias:"judías verdes",queso:"queso rallado",caldo:"caldo de pollo",parmesano:"queso parmesano",hojaldre:"masa de hojaldre",tortillas:"tortillas de trigo",chocolate:"chocolate negro",pollo:"pollo troceado",pimiento:"pimiento rojo",lasana:"placas de lasaña",leche_de_coco:"leche de coco"};
+const parseRec=(line,own)=>{const[n,t,m,ing,pas]=line.split("|");return{n,t,m:+m||0,own:!!own,ing:(ing||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>({name:x.replace(/\?$/,"").trim(),opt:/\?$/.test(x)})),p:(pas||"").split(";").map(x=>x.trim()).filter(Boolean)}};
+const BASE=R.split("\n").map(l=>parseRec(l,false));
+
+let S={lista:[],casa:[],bas:BASE_BAS.slice(),extra:{},mias:[],v:1};
+try{const l=localStorage.getItem("compraRecetas");if(l)S=Object.assign(S,JSON.parse(l))}catch(e){}
+
+let LOOK={};
+function rebuildLook(){LOOK={};const put=(k,v)=>{if(k&&!LOOK[k])LOOK[k]=v};
+  for(const n of allNames()){const k=norm(n);put(k,n);put(k.replace(/es$/,""),n);put(k.replace(/s$/,""),n);put(k+"s",n);put(k+"es",n)}
+  for(const[a,v]of Object.entries(ALIAS))put(norm(a.replace(/_/g," ")),v)}
+function allNames(){return[...Object.keys(catOfBase),...Object.keys(S.extra||{})]}
+const catOf=n=>catOfBase[n]||(S.extra&&S.extra[n])||"Otros";
+function canon(raw){const k=norm(raw);if(!k)return null;if(LOOK[k])return LOOK[k];const k2=k.replace(/es$/,""),k3=k.replace(/s$/,"");return LOOK[k2]||LOOK[k3]||null}
+function ensure(raw){const c=canon(raw);if(c)return c;const n=raw.trim().toLowerCase();S.extra[n]="Otros";rebuildLook();return n}
+const recetas=()=>[...BASE,...(S.mias||[]).map(l=>parseRec(l,true))];
+const isBas=n=>S.bas.includes(n);const has=n=>S.casa.includes(n);
+
+/* ---------- guardado ---------- */
+let ref=null,mode="local",timer=null,writing=Promise.resolve(),lastJSON="";
+function setStatus(){const el=document.getElementById("status");el.textContent="Guardado en este dispositivo"}
+function save(){try{localStorage.setItem("compraRecetas",JSON.stringify(S))}catch(e){}
+  if(!ref)return;clearTimeout(timer);timer=setTimeout(()=>{const j=JSON.stringify(S);if(j===lastJSON)return;lastJSON=j;const body=JSON.parse(j);
+    writing=writing.then(()=>ref.set(body)).catch(e=>{if(e&&e.code==="unavailable")setTimeout(save,1500);else{mode="local";setStatus()}})},700)}
+function commit(){save();render()}
+
+/* ---------- interfaz ---------- */
+const $=id=>document.getElementById(id);
+let tab="lista",casaView="tengo",recView="ya",tipoSel="Todas";
+function toast(msg,label,fn){$("tMsg").textContent=msg;const b=$("tBtn");b.hidden=!label;b.textContent=label||"";b.onclick=()=>{fn&&fn();$("toast").hidden=true};$("toast").hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").hidden=true,4500)}
+const ORDER=[...Object.keys(CAT),"Otros"];
+
+function renderLista(){const L=S.lista;$("nL").textContent=L.filter(i=>!i.done).length;
+  if(!L.length){$("lista").innerHTML='<div class="empty">La lista está vacía. Añade productos arriba o desde «Recetas», con «Añadir lo que falta».</div>';return}
+  const g={};for(const i of L){const c=i.done?"zz":catOf(i.ing||"");(g[c]=g[c]||[]).push(i)}
+  $("lista").innerHTML=[...ORDER,"zz"].filter(c=>g[c]).map(c=>`<h3>${c==="zz"?"Comprado":esc(c)}</h3><ul class="items">${g[c].map(i=>`<li class="${i.done?"done":""}"><label><input type="checkbox" data-chk="${esc(i.id)}" ${i.done?"checked":""}><span>${esc(i.name)}</span></label><button class="x" data-del="${esc(i.id)}" aria-label="Quitar ${esc(i.name)}">×</button></li>`).join("")}</ul>`).join("")}
+
+function chipGroups(names,pressed,attr,q){const g={};const qq=norm(q);for(const n of names){if(qq&&!norm(n).includes(qq))continue;(g[catOf(n)]=g[catOf(n)]||[]).push(n)}
+  return ORDER.filter(c=>g[c]).map(c=>`<h3>${esc(c)}</h3><div class="chips">${g[c].sort((a,b)=>a.localeCompare(b,"es")).map(n=>`<button class="chip" ${attr}="${esc(n)}" aria-pressed="${pressed(n)}">${esc(n)}</button>`).join("")}</div>`).join("")}
+function renderCasa(){const tengo=S.casa.filter(n=>!isBas(n));$("nC").textContent=tengo.length;
+  const q=$("iCasa").value;const names=(casaView==="tengo"&&!q)?tengo:allNames().filter(n=>!isBas(n));
+  const html=chipGroups(names,has,"data-casa",q);
+  $("casa").innerHTML=html||(casaView==="tengo"&&!q?'<div class="empty">Aún no has marcado nada. Pulsa «Todos los ingredientes» y toca lo que tengas en casa.</div>':'<div class="empty">No hay ingredientes con ese nombre. Añádelo desde la lista de la compra.</div>')}
+
+function evalRec(r){const req=r.ing.filter(i=>!i.opt&&!isBas(i.name));const miss=req.filter(i=>!has(i.name));return{r,req,miss}}
+function renderRecetas(){const all=recetas().map(evalRec);const ya=all.filter(x=>!x.miss.length);
+  $("nR").textContent=ya.length;$("rBig").textContent=ya.length;
+  const tipos=["Todas",...new Set(recetas().map(r=>r.t||"Otras"))];if(!tipos.includes(tipoSel))tipoSel="Todas";
+  $("tipos").innerHTML=tipos.map(t=>`<button class="chip f" data-tipo="${esc(t)}" aria-pressed="${t===tipoSel}">${esc(t)}</button>`).join("");
+  const q=norm($("iRec").value);
+  let list=(recView==="ya"?ya:all).filter(x=>(tipoSel==="Todas"||(x.r.t||"Otras")===tipoSel)&&(!q||norm(x.r.n).includes(q)||x.r.ing.some(i=>norm(i.name).includes(q))));
+  list.sort((a,b)=>a.miss.length-b.miss.length||b.req.length-a.req.length||a.r.n.localeCompare(b.r.n,"es"));
+  if(!list.length){$("recetas").innerHTML=`<div class="empty">${recView==="ya"?"Con lo que tienes en casa no sale todavía ninguna receta completa"+(tipoSel!=="Todas"||q?" con este filtro":"")+". Marca tus ingredientes en «En casa» o mira «Todo el recetario».":"No hay recetas con ese filtro."}</div>`;return}
+  $("recetas").innerHTML=list.map(x=>{const r=x.r;const idx=recetas().indexOf(r);
+    const li=r.ing.map(i=>{const b=isBas(i.name),t=has(i.name);const cls=b?"b":t?"t":i.opt?"o":"m";return`<li class="${cls}">${esc(i.name)}${i.opt?' <span class="tag">(opcional)</span>':b?' <span class="tag">(básico)</span>':""}</li>`}).join("");
+    return`<details class="rec"><summary><span class="rn">${esc(r.n)}</span><span class="meta">${esc(r.t||"Otras")}${r.m?" · "+r.m+" min":""}${r.own?" · receta propia":""}</span>${x.miss.length?`<span class="falta">Falta: ${x.miss.map(i=>esc(i.name)).join(", ")}</span>`:'<span class="okt">Tienes todo</span>'}</summary><div class="body"><ul class="ing">${li}</ul>${r.p.length?`<ol class="steps">${r.p.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>`:""}${x.miss.length?`<button class="btn sm" data-falta="${idx}">Añadir lo que falta a la lista</button>`:""}</div></details>`}).join("")}
+
+function renderAjustes(){$("basicos").innerHTML=chipGroups(allNames(),isBas,"data-bas",$("iBas").value);
+  $("mias").innerHTML=(S.mias||[]).length?'<ul class="items">'+S.mias.map((l,i)=>`<li><span style="flex:1;padding:12px 0">${esc(l.split("|")[0])}</span><button class="x" data-delrec="${i}" aria-label="Borrar receta">×</button></li>`).join("")+"</ul>":'<p class="sub">Todavía no has añadido recetas propias.</p>';
+  if(document.activeElement!==$("tBk"))$("tBk").value=JSON.stringify(S)}
+
+function render(){rebuildLook();$("dl").innerHTML=allNames().map(n=>`<option value="${esc(n)}">`).join("");
+  renderLista();renderCasa();renderRecetas();if(tab==="ajustes")renderAjustes();
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+  document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=="t-"+tab)}
+
+/* ---------- acciones ---------- */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function addToList(raw){const name=raw.trim();if(!name)return false;const ing=ensure(name);
+  if(S.lista.some(i=>!i.done&&(i.ing===ing)))return false;S.lista.push({id:uid(),name:ing,ing,done:false});return true}
+$("fAdd").addEventListener("submit",e=>{e.preventDefault();const v=$("iAdd").value;let n=0;for(const p of v.split(","))if(addToList(p))n++;$("iAdd").value="";if(n)commit();$("iAdd").focus()});
+document.addEventListener("click",e=>{const t=e.target.closest("button,input");if(!t)return;const d=t.dataset;
+  if(d.tab){tab=d.tab;render();window.scrollTo(0,0)}
+  else if(d.chk){const i=S.lista.find(x=>x.id===d.chk);if(!i)return;i.done=t.checked;if(i.ing){if(i.done&&!has(i.ing)){S.casa.push(i.ing);i.added=true}else if(!i.done&&i.added){S.casa=S.casa.filter(n=>n!==i.ing);i.added=false}}commit()}
+  else if(d.del){S.lista=S.lista.filter(x=>x.id!==d.del);commit()}
+  else if(d.casa){const n=d.casa;if(has(n)){S.casa=S.casa.filter(x=>x!==n);commit();toast(`Has quitado «${n}» de casa.`,"Añadir a la lista",()=>{if(addToList(n))commit()})}else{S.casa.push(n);commit()}}
+  else if(d.bas){const n=d.bas;S.bas=isBas(n)?S.bas.filter(x=>x!==n):[...S.bas,n];commit()}
+  else if(d.cv){casaView=d.cv;document.querySelectorAll("[data-cv]").forEach(b=>b.setAttribute("aria-pressed",b===t));renderCasa()}
+  else if(d.rv){recView=d.rv;document.querySelectorAll("[data-rv]").forEach(b=>b.setAttribute("aria-pressed",b===t));renderRecetas()}
+  else if(d.tipo){tipoSel=d.tipo;renderRecetas()}
+  else if(d.falta){const x=evalRec(recetas()[+d.falta]);let n=0;for(const i of x.miss)if(addToList(i.name))n++;commit();toast(n?`Añadido${n>1?"s":""} ${n} ingrediente${n>1?"s":""} a la lista.`:"Ya estaba todo en la lista.")}
+  else if(d.delrec){S.mias.splice(+d.delrec,1);commit()}});
+$("bClear").addEventListener("click",()=>{const n=S.lista.filter(i=>i.done).length;S.lista=S.lista.filter(i=>!i.done);commit();if(n)toast(`Quitados ${n} productos comprados. Siguen en «En casa».`)});
+for(const id of["iCasa","iRec","iBas"])$(id).addEventListener("input",()=>id==="iCasa"?renderCasa():id==="iRec"?renderRecetas():renderAjustes());
+$("fRec").addEventListener("submit",e=>{e.preventDefault();const clean=s=>s.replace(/[|;]/g,",").trim();
+  const ing=$("rIng").value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean).map(s=>{const opt=/\?$/.test(s);return ensure(s.replace(/\?$/,""))+(opt?"?":"")});
+  const pasos=$("rPas").value.split("\n").map(clean).filter(Boolean);
+  S.mias=S.mias||[];S.mias.push([clean($("rNom").value),clean($("rTipo").value)||"Mis recetas",+$("rMin").value||0,ing.join(","),pasos.join(";")].join("|"));
+  e.target.reset();commit();toast("Receta guardada.")});
+$("bCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("tBk").value);toast("Copia copiada al portapapeles.")}catch(e){$("tBk").select();toast("Selecciona el texto y cópialo manualmente.")}});
+$("bImp").addEventListener("click",()=>{try{const o=JSON.parse($("tBk").value);if(!o||!Array.isArray(o.lista)||!Array.isArray(o.casa))throw 0;S=Object.assign({lista:[],casa:[],bas:BASE_BAS.slice(),extra:{},mias:[],v:1},o);commit();toast("Datos restaurados.")}catch(e){toast("El texto no es una copia válida.")}});
+$("bReset").addEventListener("click",()=>{S.bas=BASE_BAS.slice();commit();toast("Básicos restablecidos.")});
+
+setStatus();render();
+
+setStatus();
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
